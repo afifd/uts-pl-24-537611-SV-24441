@@ -55,7 +55,7 @@
             <th>Description</th>
             <th style="width: 100px;">Amount</th>
             <th style="width: 150px;">Created At</th>
-            <th style="width: 140px; text-align: center;">Actions</th>
+            <th style="width: 220px; text-align: center;">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -67,6 +67,7 @@
             <td>{{ formatDate(item.created_at) }}</td>
             <td style="text-align: center;">
               <div class="actions">
+                <button class="btn" @click="openStockModal(item)">Stock</button>
                 <button class="btn" @click="openEditModal(item)">Edit</button>
                 <button class="btn btn-danger" @click="confirmDelete(item)">Delete</button>
               </div>
@@ -82,6 +83,14 @@
       :item="editingItem"
       @close="closeModal"
       @saved="handleItemSaved"
+    />
+
+    <!-- Stock Movements Modal -->
+    <StockMovementModal
+      v-if="stockItem"
+      :item="stockItem"
+      @close="stockItem = null"
+      @updated="handleStockUpdated"
     />
 
     <!-- Delete Confirmation Modal -->
@@ -105,6 +114,7 @@
 import { ref, computed, onMounted } from 'vue'
 import Navbar from '../components/Navbar.vue'
 import ItemModal from '../components/ItemModal.vue'
+import StockMovementModal from '../components/StockMovementModal.vue'
 import apiClient from '../api/client'
 
 const items = ref([])
@@ -116,6 +126,7 @@ const errorMessage = ref('')
 // Modal state
 const showModal = ref(false)
 const editingItem = ref(null)
+const stockItem = ref(null)
 
 // Delete state
 const deletingItem = ref(null)
@@ -171,6 +182,18 @@ function openEditModal(item) {
 function closeModal() {
   showModal.value = false
   editingItem.value = null
+}
+
+function openStockModal(item) {
+  stockItem.value = item
+}
+
+function handleStockUpdated(updatedItem) {
+  const idx = items.value.findIndex((i) => i.id === updatedItem.id)
+  if (idx !== -1) {
+    items.value[idx] = { ...items.value[idx], amount: updatedItem.amount }
+  }
+  showToast(`Stock for "${updatedItem.title}" updated to ${updatedItem.amount} units.`)
 }
 
 function handleItemSaved(savedItem) {
