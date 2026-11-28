@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ItemController;
+use App\Http\Controllers\Api\StockMovementController;
 use App\Http\Controllers\HealthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -18,4 +19,6 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::apiResource('items', ItemController::class);
+    Route::get('/items/{item}/movements', [StockMovementController::class, 'index']);
+    Route::post('/items/{item}/movements', [StockMovementController::class, 'store']);
 });

@@ -1,0 +1,222 @@
+openapi: 3.0.3
+info:
+  title: UTS Inventory API - Stock Movements Extension
+  version: 1.1.0
+  description: >-
+    API contract for listing and recording auditable stock movements (in/out)
+    on inventory items with atomic stock balance updates and a daily outbound
+    frequency cap of 3 movements per item per UTC day.
+
+servers:
+  - url: http://localhost:8000
+    description: Local / Docker Compose Backend
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/items/{item}/movements:
+    parameters:
+      - name: item
+        in: path
+        required: true
+        description: Numeric ID of the target item
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      summary: List stock movement history for an item
+      operationId: listItemStockMovements
+      tags:
+        - Stock Movements
+      responses:
+        '200':
+          description: Movement history retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovementHistoryResponse'
+        '401':
+          description: Unauthenticated (missing or invalid Bearer token)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+        '404':
+          description: Item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+    post:
+      summary: Record a new stock movement (in/out) and atomically update item stock
+      operationId: createItemStockMovement
+      tags:
+        - Stock Movements
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStockMovementRequest'
+      responses:
+        '201':
+          description: Stock movement recorded and item amount updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovementCreatedResponse'
+        '401':
+          description: Unauthenticated (missing or invalid Bearer token)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+        '404':
+          description: Item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+        '422':
+          description: >-
+            Validation failed or business rule violated (insufficient stock,
+            duplicate reference_code, or daily limit of 3 outbound movements exceeded)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+
+  schemas:
+    CreateStockMovementRequest:
+      type: object
+      required:
+        - type
+        - quantity
+        - reference_code
+      properties:
+        type:
+          type: string
+          enum: [in, out]
+          example: out
+        quantity:
+          type: integer
+          minimum: 1
+          example: 5
+        reference_code:
+          type: string
+          minLength: 1
+          maxLength: 32
+          example: OUT-20261128-001
+        note:
+          type: string
+          nullable: true
+          maxLength: 500
+          example: Pengiriman pesanan harian
+
+    StockMovement:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 12
+        item_id:
+          type: integer
+          example: 1
+        user_id:
+          type: integer
+          example: 1
+        type:
+          type: string
+          enum: [in, out]
+          example: out
+        quantity:
+          type: integer
+          example: 5
+        reference_code:
+          type: string
+          example: OUT-20261128-001
+        note:
+          type: string
+          nullable: true
+          example: Pengiriman pesanan harian
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ItemSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Cold Brew Bottle 250ml
+        amount:
+          type: integer
+          example: 40
+
+    MovementHistoryResponse:
+      type: object
+      properties:
+        item:
+          $ref: '#/components/schemas/ItemSummary'
+        daily_out_remaining:
+          type: integer
+          minimum: 0
+          maximum: 3
+          example: 2
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockMovement'
+
+    MovementCreatedResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Stock movement recorded successfully.
+        data:
+          $ref: '#/components/schemas/StockMovement'
+        item:
+          $ref: '#/components/schemas/ItemSummary'
+        daily_out_remaining:
+          type: integer
+          minimum: 0
+          maximum: 3
+          example: 2
+
+    ValidationErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Maximum 3 outbound movements per item per UTC day reached.
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          example:
+            type:
+              - Maximum 3 outbound movements per item per UTC day reached.
+
+    ErrorMessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Unauthenticated.
