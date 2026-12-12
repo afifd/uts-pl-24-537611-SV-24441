@@ -1,11 +1,40 @@
 .git
 .github
+.gitignore
+.gitattributes
+.editorconfig
+
+# Environment & secret files
 .env
 .env.*
 !.env.example
+storage/*.key
+*.pem
+*.key
+auth.json
+
+# Dependencies (installed cleanly inside container)
 node_modules
 vendor
+
+# Test & QA artifacts
 tests
-storage/*.key
+phpunit.xml
+.phpunit.cache
 .phpunit.result.cache
+
+# Local runtime logs, caches & sqlite files
 *.log
+storage/logs/*.log
+storage/framework/cache/data/*
+storage/framework/cache/locks/*
+storage/framework/sessions/*
+storage/framework/views/*.php
+storage/framework/testing/*
+database/*.sqlite
+database/*.sqlite-journal
+
+# Documentation & container metadata
+*.md
+Dockerfile*
+.dockerignore
