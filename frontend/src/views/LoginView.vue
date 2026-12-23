@@ -18,7 +18,7 @@
             type="email"
             class="form-control"
             :class="{ 'is-invalid': errors.email }"
-            placeholder="me@afif.dev"
+            placeholder="you@example.com"
             required
             autocomplete="email"
           />
@@ -35,7 +35,7 @@
             type="password"
             class="form-control"
             :class="{ 'is-invalid': errors.password }"
-            placeholder="password"
+            placeholder="Enter your password"
             required
             autocomplete="current-password"
           />
@@ -48,15 +48,6 @@
           {{ loading ? 'Signing in...' : 'Sign In' }}
         </button>
       </form>
-
-      <div class="demo-credentials">
-        <p>Default Demo Credentials:</p>
-        <p>email: me@afif.dev</p>
-        <p>password: password</p>
-        <button type="button" class="btn" @click="fillDemo">
-          Fill Credentials
-        </button>
-      </div>
     </div>
   </div>
 </template>
@@ -72,11 +63,6 @@ const password = ref('')
 const loading = ref(false)
 const errorMessage = ref('')
 const errors = reactive({})
-
-function fillDemo() {
-  email.value = 'me@afif.dev'
-  password.value = 'password'
-}
 
 async function handleLogin() {
   loading.value = true
@@ -139,16 +125,6 @@ async function handleLogin() {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-}
-
-.demo-credentials {
-  margin-top: 1.75rem;
-  padding: 1rem;
-  border: 1px solid black;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
 }
 
 .btn {

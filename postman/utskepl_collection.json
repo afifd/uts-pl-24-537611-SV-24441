@@ -361,7 +361,7 @@
             }
           ],
           "cookie": [],
-          "body": "{\n  \"message\": \"Login successful.\",\n  \"token\": \"1|1zCtLnWuOuHnVvImZomUbyxUTIdKozxef25tF2hpbb46162c\",\n  \"token_type\": \"Bearer\",\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"Afif\",\n    \"email\": \"me@afif.dev\"\n  }\n}",
+          "body": "{\n  \"message\": \"Login successful.\",\n  \"token\": \"<REDACTED_SANCTUM_TOKEN>\",\n  \"token_type\": \"Bearer\",\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"Afif\",\n    \"email\": \"me@afif.dev\"\n  }\n}",
           "_postman_previewlanguage": "json"
         },
         {

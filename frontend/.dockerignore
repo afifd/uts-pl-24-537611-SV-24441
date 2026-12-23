@@ -1,7 +1,30 @@
 .git
 .github
-node_modules
-dist
+.gitignore
+
+# Environment & secret files
 .env
 .env.*
 !.env.example
+*.local
+*.pem
+*.key
+
+# Dependencies & build output (built fresh in multi-stage builder)
+node_modules
+dist
+dist-ssr
+
+# Test & QA artifacts
+tests
+*.test.*
+*.spec.*
+coverage
+
+# Editor, logs & container metadata
+.vscode
+.idea
+*.log
+*.md
+Dockerfile*
+.dockerignore

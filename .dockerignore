@@ -1,0 +1,42 @@
+.git
+.github
+.gitignore
+.gitattributes
+.editorconfig
+
+# Environment & secret files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+auth.json
+
+# Dependencies & build artifacts
+**/node_modules
+**/vendor
+frontend/dist
+frontend/dist-ssr
+
+# Test & coverage files
+**/tests
+**/phpunit.xml
+**/.phpunit.cache
+**/.phpunit.result.cache
+**/coverage
+**/*.test.*
+**/*.spec.*
+
+# Logs & caches
+*.log
+.trivycache/
+trivy-report*
+
+# Non-runtime workspace folders & docs
+notes
+latex
+postman
+monitoring
+*.md
+Dockerfile*
+.dockerignore

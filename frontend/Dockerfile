@@ -15,20 +15,24 @@ COPY . .
 # Build production bundle
 RUN npm run build
 
-# Stage 2: Serve with Nginx
+# Stage 2: Serve with non-root Nginx
 FROM docker.io/library/nginx:1.31.7-alpine
 
-# Ensure log files are accessible in rootless podman
-RUN rm -f /var/log/nginx/error.log /var/log/nginx/access.log \
-    && touch /var/log/nginx/error.log /var/log/nginx/access.log \
-    && chmod -R 777 /var/log/nginx /var/cache/nginx /run
+# Upgrade Alpine OS packages and configure Nginx for unprivileged non-root execution
+RUN apk upgrade --no-cache \
+    && sed -i 's/^user  nginx;/# user nginx (running directly as USER nginx);/' /etc/nginx/nginx.conf \
+    && sed -i 's|pid        /run/nginx.pid;|pid        /tmp/nginx.pid;|' /etc/nginx/nginx.conf \
+    && chown -R nginx:nginx /var/cache/nginx /var/log/nginx /etc/nginx/conf.d \
+    && chmod -R 750 /var/cache/nginx /var/log/nginx
 
-# Copy custom Nginx configuration for Vue SPA routing
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Copy custom Nginx configuration (unprivileged port 8080) for Vue SPA routing
+COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
 
-# Copy compiled assets from builder stage
-COPY --from=builder /app/dist /usr/share/nginx/html
+# Copy compiled assets from builder stage with nginx ownership
+COPY --from=builder --chown=nginx:nginx /app/dist /usr/share/nginx/html
 
-EXPOSE 80
+EXPOSE 8080
+
+USER nginx
 
 CMD ["nginx", "-g", "daemon off;"]
